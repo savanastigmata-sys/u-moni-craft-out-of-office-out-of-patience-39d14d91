@@ -18,8 +18,24 @@ LINE = (
     "blocked the entire internet."
 )
 
+# Sealed gate from the kit's RULES.txt: the entry must be 1-160
+# UTF-8 characters. Fail loudly instead of shipping a bad entry.
+MIN_LEN = 1
+MAX_LEN = 160
+
 
 def main():
+    n = len(LINE)
+    if not MIN_LEN <= n <= MAX_LEN:
+        print(
+            f"error: entry is {n} characters, outside the sealed "
+            f"gate of {MIN_LEN}-{MAX_LEN} characters",
+            file=sys.stderr,
+        )
+        return 1
+    if "\n" in LINE:
+        print("error: entry must be a single line", file=sys.stderr)
+        return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
